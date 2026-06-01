@@ -11,6 +11,7 @@ import {
   getMqttConfig,
   getMqttState,
   getRecentSensorData,
+  getSensorSnapshot,
   publishMqttMessage,
 } from "./services/mqtt.service.js";
 
@@ -43,15 +44,19 @@ app.get("/api/mqtt/status", (req, res) => {
 
 app.get("/api/sensor/latest", (req, res) => {
   const latestSensorData = getLatestSensorData();
+  const sensorSnapshot = getSensorSnapshot();
 
   if (!latestSensorData) {
-    return res.status(404).json({
+    return res.status(200).json({
+      data: null,
       message: "Belum ada data sensor yang diterima dari MQTT broker.",
+      sensors: sensorSnapshot,
     });
   }
 
   return res.json({
     data: latestSensorData,
+    sensors: sensorSnapshot,
   });
 });
 
